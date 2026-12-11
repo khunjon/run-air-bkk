@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run Air BKK — hourly air quality at Bangkok running parks</title>
+<title>Run Air BKK — air quality at Bangkok running parks</title>
 <meta name="description" content="Live hourly air quality (US AQI) at Lumpini, Benjakitti, Rot Fai, Rama 9 / Nong Bon and Punnawithi, so runners can pick where and when to run.">
 <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
@@ -43,35 +43,39 @@
     margin: 0;
     background: var(--plane);
     color: var(--ink);
-    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Leelawadee UI", Thonburi, sans-serif;
   }
+  html[lang="th"] body { line-height: 1.6; }
   main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 26px; line-height: 1.15; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h1 { font-size: 26px; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 0 0 2px; }
   p { margin: 0; }
-  .sub { color: var(--ink-2); }
+  .sub { color: var(--ink-2); margin-top: 4px; }
   .small { font-size: 13px; color: var(--ink-2); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   header { margin-bottom: 18px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .statusline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
   button {
     font: inherit; color: var(--ink); background: var(--surface);
     border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer;
   }
   button:hover { background: var(--wash); }
+  button:disabled { cursor: default; opacity: 0.6; }
+  #refresh { min-width: 7.5em; }
+  #refresh.done { color: var(--good-text); border-color: currentColor; opacity: 1; }
   button:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .segmented { display: flex; flex: 0 0 auto; }
+  .segmented button { border-radius: 0; margin-left: -1px; }
+  .segmented button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .segmented button:last-child { border-radius: 0 8px 8px 0; }
+  .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
   section { margin-top: 28px; }
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 14px 16px;
   }
   .stack { display: grid; gap: 10px; margin-top: 12px; }
-
-  /* headline */
-  .headline { display: grid; gap: 8px; }
-  .headline .line { display: flex; gap: 10px; align-items: baseline; }
-  .headline .k { flex: 0 0 auto; width: 92px; font-size: 13px; color: var(--ink-2); }
-  .headline .v { font-weight: 600; }
-  .headline .v span { font-weight: 400; color: var(--ink-2); }
 
   /* right now */
   .spot { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
@@ -84,7 +88,7 @@
   .tag {
     display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
     color: var(--ink); border: 1px solid currentColor; border-radius: 999px;
-    padding: 0 7px; margin-left: 6px; vertical-align: 2px;
+    padding: 0 7px; margin-left: 6px; vertical-align: 2px; white-space: nowrap;
   }
   .band { font-weight: 600; }
   .band span { font-weight: 400; }
@@ -93,28 +97,14 @@
     background: var(--band, var(--wash)); color: var(--band-ink, var(--ink));
   }
   .figure .num { font-size: 34px; font-weight: 650; line-height: 1; letter-spacing: -0.02em; }
-  .figure .unit { font-size: 11px; font-weight: 600; margin-top: 3px; }
+  .figure .unit { font-size: 11px; font-weight: 600; margin-top: 3px; line-height: 1.45; }
   .spot.tinted .small, .spot.tinted .name small, .spot.tinted .spark { color: color-mix(in srgb, var(--ink) 72%, transparent); }
-  .meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
   .spark { width: 96px; height: 26px; flex: 0 0 auto; color: var(--ink-2); }
   .stale { color: var(--ink); font-weight: 600; }
 
-  /* morning vs evening */
-  .ampm .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-  .ampm .name { font-weight: 600; }
-  .ampm .verdict { font-size: 13px; font-weight: 600; }
-  .bars { display: grid; grid-template-columns: 104px 1fr; gap: 6px 10px; align-items: center; margin: 10px 0 8px; }
-  .bars .lab { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
-  .bars .track { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .bars .bar { height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
-  .bars .val { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
-
   /* heatmap */
-  .controls { display: flex; gap: 0; margin-top: 12px; }
-  .controls button { border-radius: 0; margin-left: -1px; }
-  .controls button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
-  .controls button:last-child { border-radius: 0 8px 8px 0; }
-  .controls button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .controls { margin-top: 12px; }
   .legend { margin-top: 14px; }
   .legend .scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
   .legend .seg { height: 10px; border-radius: 2px; }
@@ -123,9 +113,9 @@
   .heat { position: relative; margin-top: 16px; }
   .hrow { display: grid; gap: 1px; }
   .windows { height: 18px; align-items: end; }
-  .windows div { font-size: 10px; line-height: 1; color: var(--ink-2); text-align: center; border-bottom: 2px solid var(--axis); padding-bottom: 2px; overflow: hidden; }
+  .windows div { font-size: 10px; line-height: 1.2; color: var(--ink-2); text-align: center; border-bottom: 2px solid var(--axis); padding-bottom: 2px; overflow: hidden; white-space: nowrap; }
   .rowlab { font-size: 13px; font-weight: 600; margin: 10px 0 4px; display: flex; justify-content: space-between; gap: 8px; }
-  .rowlab span { font-weight: 400; color: var(--ink-2); }
+  .rowlab span { font-weight: 400; color: var(--ink-2); text-align: right; }
   .cells { height: 26px; touch-action: pan-y; cursor: crosshair; }
   .cells i { display: block; border-radius: 2px; }
   .cells i.na { background: var(--missing); }
@@ -146,6 +136,18 @@
   th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--hair); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--ink-2); font-weight: 600; }
+
+  /* morning vs evening */
+  .ampm { padding: 4px 16px; margin-top: 12px; }
+  .ampm table { font-size: 15px; }
+  .ampm th, .ampm td { padding: 9px 0 9px 12px; text-align: center; }
+  .ampm th:first-child { text-align: left; padding-left: 0; width: 100%; white-space: normal; }
+  .ampm thead th { font-size: 13px; line-height: 1.3; vertical-align: bottom; }
+  .ampm thead small { display: block; font-weight: 400; font-size: 11px; }
+  .ampm tbody th { color: var(--ink); }
+  .ampm tbody tr:last-child th, .ampm tbody tr:last-child td { border-bottom: 0; }
+  .chip { display: inline-block; min-width: 56px; padding: 4px 8px; border-radius: 8px; font-weight: 650; }
+
   .notice { border-color: #dc3c3d; }
   footer { margin-top: 32px; font-size: 12px; color: var(--ink-2); display: grid; gap: 6px; }
   footer a { color: inherit; }
@@ -155,65 +157,165 @@
 <body>
 <main>
   <header>
-    <h1>Run Air BKK</h1>
-    <p class="sub">Hourly air quality (US AQI) at Bangkok's running parks — where to run, and whether to go morning or evening.</p>
+    <div class="top">
+      <h1>Run Air BKK</h1>
+      <div class="segmented" role="group" aria-label="Language / ภาษา">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button>
+      </div>
+    </div>
+    <p class="sub" id="sub">Air quality at Bangkok’s running parks, updated hourly.</p>
     <div class="statusline">
-      <span class="small" id="updated">Loading latest readings…</span>
+      <span class="small" id="updated" aria-live="polite">Loading…</span>
       <button id="refresh" type="button">Refresh</button>
     </div>
   </header>
 
   <div id="notice"></div>
-  <div id="app"><p class="skeleton">Fetching the last week of hourly readings…</p></div>
+  <div id="app"><p class="skeleton">Loading…</p></div>
 
-  <footer>
-    <p><b>Data:</b> hourly PM2.5 (µg/m³) from Bangkok Metropolitan Administration monitors, published by the Pollution Control Department's <a href="http://air4thai.pcd.go.th/webV3/" rel="noopener">Air4Thai</a>. Readings are stamped at the end of each hour, Bangkok time, and usually appear 15–30 minutes later.</p>
-    <p><b>AQI:</b> the US AQI shown is calculated from each hourly PM2.5 reading using US EPA breakpoints. Official AQI figures use 24-hour averages, so numbers on other apps can differ.</p>
-    <p><b>Monitors:</b> Lumpini, Benjakitti, Rot Fai and Rama 9 have a monitor inside the park. Nong Bon shares the Rama 9 monitor (0.7 km away). Punnawithi uses the Phra Khanong District Office monitor, about 0.8 km from True Digital Park; it sits nearer a road than the park monitors do.</p>
-    <p>A guide for planning, not medical advice.</p>
-  </footer>
+  <footer id="foot"></footer>
 </main>
 
 <script>
 (() => {
   'use strict';
 
+  // To add or change a location, edit this list with the Air4Thai station ID.
   const SPOTS = [
-    { id: 'lumpini',    name: 'Lumpini Park',            sub: '',                  station: 'bkp114t' },
-    { id: 'benjakitti', name: 'Benjakitti Park',         sub: '',                  station: 'bkp122t' },
-    { id: 'rotfai',     name: 'Rot Fai Park',            sub: 'Wachirabenchathat', station: 'bkp115t' },
-    { id: 'rama9',      name: 'Rama 9 Park & Nong Bon',  sub: '',                  station: 'bkp117t' },
-    { id: 'punnawithi', name: 'Punnawithi',              sub: 'True Digital Park', station: 'bkp57t'  },
+    { id: 'lumpini',    station: 'bkp114t', name: { en: 'Lumpini Park',           th: 'สวนลุมพินี' } },
+    { id: 'benjakitti', station: 'bkp122t', name: { en: 'Benjakitti Park',        th: 'สวนเบญจกิติ' } },
+    { id: 'rotfai',     station: 'bkp115t', name: { en: 'Rot Fai Park',           th: 'สวนรถไฟ' },                  sub: { en: 'Wachirabenchathat', th: 'สวนวชิรเบญจทัศ' } },
+    { id: 'rama9',      station: 'bkp117t', name: { en: 'Rama 9 Park & Nong Bon', th: 'สวนหลวง ร.9 และบึงหนองบอน' } },
+    { id: 'punnawithi', station: 'bkp57t',  name: { en: 'Punnawithi',             th: 'ปุณณวิถี' },                 sub: { en: 'True Digital Park', th: 'ทรู ดิจิทัล พาร์ค' } },
   ];
 
   // US EPA PM2.5 breakpoints (2024), µg/m³ -> AQI
   const BANDS = [
-    { lo: 0,     hi: 9.0,   aLo: 0,   aHi: 50,  label: 'Good',                           short: 'Good', ink: '#0b0b0b',       advice: 'Great for any run',                       color: [10, 172, 35] },
-    { lo: 9.1,   hi: 35.4,  aLo: 51,  aHi: 100, label: 'Moderate',                       short: 'Moderate',  ink: '#0b0b0b',  advice: 'Fine for most runners',                   color: [245, 183, 0] },
-    { lo: 35.5,  hi: 55.4,  aLo: 101, aHi: 150, label: 'Unhealthy for sensitive groups', short: 'Sensitive', ink: '#0b0b0b',  advice: 'Ease off long or hard efforts',           color: [244, 122, 42] },
-    { lo: 55.5,  hi: 125.4, aLo: 151, aHi: 200, label: 'Unhealthy',                      short: 'Unhealthy', ink: '#ffffff',  advice: 'Keep it short and easy, or run indoors',  color: [220, 60, 61] },
-    { lo: 125.5, hi: 225.4, aLo: 201, aHi: 300, label: 'Very unhealthy',                 short: 'Very unh.', ink: '#ffffff',  advice: 'Run indoors today',                       color: [142, 68, 173] },
-    { lo: 225.5, hi: 325.4, aLo: 301, aHi: 500, label: 'Hazardous',                      short: 'Hazardous', ink: '#ffffff',  advice: 'Run indoors today',                       color: [107, 26, 51] },
+    { lo: 0,     hi: 9.0,   aLo: 0,   aHi: 50,  ink: '#0b0b0b', color: [10, 172, 35],  label: { en: 'Good',                           th: 'ดี' },                              short: { en: 'Good',      th: 'ดี' } },
+    { lo: 9.1,   hi: 35.4,  aLo: 51,  aHi: 100, ink: '#0b0b0b', color: [245, 183, 0],  label: { en: 'Moderate',                       th: 'ปานกลาง' },                         short: { en: 'Moderate',  th: 'ปานกลาง' } },
+    { lo: 35.5,  hi: 55.4,  aLo: 101, aHi: 150, ink: '#0b0b0b', color: [244, 122, 42], label: { en: 'Unhealthy for sensitive groups', th: 'ไม่ดีต่อสุขภาพสำหรับกลุ่มเสี่ยง' },   short: { en: 'Sensitive', th: 'กลุ่มเสี่ยง' } },
+    { lo: 55.5,  hi: 125.4, aLo: 151, aHi: 200, ink: '#ffffff', color: [220, 60, 61],  label: { en: 'Unhealthy',                      th: 'ไม่ดีต่อสุขภาพ' },                  short: { en: 'Unhealthy', th: 'ไม่ดี' } },
+    { lo: 125.5, hi: 225.4, aLo: 201, aHi: 300, ink: '#ffffff', color: [142, 68, 173], label: { en: 'Very unhealthy',                 th: 'ไม่ดีต่อสุขภาพอย่างมาก' },          short: { en: 'Very unh.', th: 'ไม่ดีมาก' } },
+    { lo: 225.5, hi: 325.4, aLo: 301, aHi: 500, ink: '#ffffff', color: [107, 26, 51],  label: { en: 'Hazardous',                      th: 'อันตราย' },                         short: { en: 'Hazardous', th: 'อันตราย' } },
   ];
   const MORNING = [6, 7, 8, 9];      // readings stamped 06:00–09:00 = air from 5 to 9am
   const EVENING = [18, 19, 20, 21];  // 5 to 9pm
   const HOUR = 3600e3, TZ = 7 * HOUR;
-  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const CACHE_KEY = 'runair-bkk-v1';
+  const CACHE_KEY = 'runair-bkk-v1', LANG_KEY = 'runair-bkk-lang';
+  const SOURCE = '<a href="http://air4thai.pcd.go.th/webV3/" rel="noopener">Air4Thai</a>';
+
+  const STR = {
+    en: {
+      title: 'Run Air BKK — air quality at Bangkok running parks',
+      sub: 'Air quality at Bangkok’s running parks, updated hourly.',
+      days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      stamp: (day, date, month, hh) => `${day} ${date} ${month}, ${hh}:00`,
+      hour: (h) => h === 0 ? '12am' : h === 12 ? 'noon' : h < 12 ? `${h}am` : `${h - 12}pm`,
+      loading: 'Loading…',
+      refresh: 'Refresh', refreshing: 'Refreshing…', refreshed: '✓ Up to date',
+      updated: (s) => `Updated ${s}`,
+      checked: (s) => `checked ${s}`,
+      noData: 'No data loaded',
+      now: 'Right now',
+      cleanest: 'Cleanest now',
+      noReadings: 'No readings in the past 7 days',
+      day: '24 h',
+      sparkAria: (lo, hi) => `Last 24 hours, AQI from ${lo} to ${hi}`,
+      steady: 'Steady over 3 h',
+      up: (d) => `▲ Up ${d} in 3 h`,
+      down: (d) => `▼ Down ${d} in 3 h`,
+      lastReading: (s) => `Last reading ${s}`,
+      ampm: 'Morning or evening?',
+      ampmNote: 'Average AQI over the past 7 days',
+      park: 'Park',
+      morning: 'Morning', morningHrs: '5–9am',
+      evening: 'Evening', eveningHrs: '5–9pm',
+      am: 'am', pm: 'pm',
+      hourly: 'Hour by hour',
+      recent: 'Last 48 hours', typical: '7-day average',
+      range: 'Time range',
+      scale: 'Colour scale, US AQI',
+      lowest: (h) => `lowest around ${h}`,
+      none: 'no data',
+      noReading: 'No reading',
+      avgAt: (hh) => `${hh}:00, 7-day average`,
+      table: 'Show as table', colHour: 'Hour', colTime: 'Time',
+      errStale: 'Couldn’t reach Air4Thai just now — showing the last readings that loaded.',
+      errNone: 'Couldn’t reach Air4Thai, the source of these readings. Check your connection and try Refresh.',
+      empty: 'The monitors returned no readings for the past 7 days. Try again in a little while.',
+      foot: [
+        `<b>Data:</b> hourly PM2.5 from ${SOURCE} (Pollution Control Department). US AQI is calculated from each hourly reading, so it can differ from apps that use 24-hour averages.`,
+        '<b>Monitors:</b> Lumpini, Benjakitti, Rot Fai and Rama 9 have one inside the park. Nong Bon shares the Rama 9 monitor (0.7 km away). Punnawithi uses the Phra Khanong District Office monitor, about 0.8 km from True Digital Park and nearer a road.',
+      ],
+    },
+    th: {
+      title: 'Run Air BKK — คุณภาพอากาศที่สวนวิ่งในกรุงเทพฯ',
+      sub: 'คุณภาพอากาศที่สวนสำหรับวิ่งในกรุงเทพฯ อัปเดตทุกชั่วโมง',
+      days: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
+      months: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+      stamp: (day, date, month, hh) => `${day} ${date} ${month} ${hh}:00 น.`,
+      hour: (h) => `${String(h).padStart(2, '0')}:00`,
+      loading: 'กำลังโหลด…',
+      refresh: 'รีเฟรช', refreshing: 'กำลังรีเฟรช…', refreshed: '✓ ล่าสุดแล้ว',
+      updated: (s) => `อัปเดต ${s}`,
+      checked: (s) => `ตรวจสอบเมื่อ ${s} น.`,
+      noData: 'ยังไม่มีข้อมูล',
+      now: 'ตอนนี้',
+      cleanest: 'อากาศดีที่สุดตอนนี้',
+      noReadings: 'ไม่มีข้อมูลในช่วง 7 วันที่ผ่านมา',
+      day: '24 ชม.',
+      sparkAria: (lo, hi) => `24 ชั่วโมงที่ผ่านมา AQI ตั้งแต่ ${lo} ถึง ${hi}`,
+      steady: 'ทรงตัวใน 3 ชม.',
+      up: (d) => `▲ เพิ่มขึ้น ${d} ใน 3 ชม.`,
+      down: (d) => `▼ ลดลง ${d} ใน 3 ชม.`,
+      lastReading: (s) => `ข้อมูลล่าสุด ${s}`,
+      ampm: 'เช้าหรือเย็น?',
+      ampmNote: 'ค่า AQI เฉลี่ยในช่วง 7 วันที่ผ่านมา',
+      park: 'สวน',
+      morning: 'เช้า', morningHrs: '05:00–09:00',
+      evening: 'เย็น', eveningHrs: '17:00–21:00',
+      am: 'เช้า', pm: 'เย็น',
+      hourly: 'รายชั่วโมง',
+      recent: '48 ชั่วโมงล่าสุด', typical: 'เฉลี่ย 7 วัน',
+      range: 'ช่วงเวลา',
+      scale: 'แถบสี US AQI',
+      lowest: (h) => `ต่ำสุดช่วง ${h}`,
+      none: 'ไม่มีข้อมูล',
+      noReading: 'ไม่มีข้อมูล',
+      avgAt: (hh) => `${hh}:00 น. เฉลี่ย 7 วัน`,
+      table: 'ดูเป็นตาราง', colHour: 'ชั่วโมง', colTime: 'เวลา',
+      errStale: 'เชื่อมต่อ Air4Thai ไม่ได้ในขณะนี้ กำลังแสดงข้อมูลล่าสุดที่โหลดไว้',
+      errNone: 'เชื่อมต่อ Air4Thai ซึ่งเป็นแหล่งข้อมูลไม่ได้ กรุณาตรวจสอบการเชื่อมต่อแล้วกดรีเฟรช',
+      empty: 'ไม่มีข้อมูลจากสถานีตรวจวัดในช่วง 7 วันที่ผ่านมา กรุณาลองใหม่ภายหลัง',
+      foot: [
+        `<b>ข้อมูล:</b> ค่า PM2.5 รายชั่วโมงจาก ${SOURCE} (กรมควบคุมมลพิษ) ค่า US AQI คำนวณจากค่ารายชั่วโมงแต่ละค่า จึงอาจต่างจากแอปที่ใช้ค่าเฉลี่ย 24 ชั่วโมง`,
+        '<b>สถานีตรวจวัด:</b> สวนลุมพินี สวนเบญจกิติ สวนรถไฟ และสวนหลวง ร.9 มีสถานีอยู่ในสวน บึงหนองบอนใช้สถานีเดียวกับสวนหลวง ร.9 (ห่าง 0.7 กม.) ส่วนปุณณวิถีใช้สถานีสำนักงานเขตพระโขนง ซึ่งห่างจากทรู ดิจิทัล พาร์ค ประมาณ 0.8 กม. และอยู่ใกล้ถนนมากกว่า',
+      ],
+    },
+  };
+
+  // ---- language: ?lang= in the link wins, then the saved choice, then the browser's language
+  const pickLang = () => {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'th' || q === 'en') return q;
+    try { const s = localStorage.getItem(LANG_KEY); if (s === 'th' || s === 'en') return s; } catch (e) { /* storage unavailable */ }
+    return (navigator.language || '').toLowerCase().startsWith('th') ? 'th' : 'en';
+  };
+  let lang = pickLang(), T = STR[lang];
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad = (n) => String(n).padStart(2, '0');
   const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const nameOf = (s) => esc(s.name[lang]);
 
   // ---- time helpers: everything is Bangkok wall-clock, independent of the viewer's timezone
   const bkk = (ms) => new Date(ms + TZ);              // read with getUTC*
   const ymd = (ms) => { const d = bkk(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
   const hourOf = (ms) => bkk(ms).getUTCHours();
-  const dayKey = (ms) => Math.floor((ms + TZ) / (24 * HOUR));
-  const fmtHour = (h) => h === 0 ? '12am' : h === 12 ? 'noon' : h < 12 ? `${h}am` : `${h - 12}pm`;
-  const fmtStamp = (ms) => { const d = bkk(ms); return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${pad(d.getUTCHours())}:00`; };
+  const fmtStamp = (ms) => { const d = bkk(ms); return T.stamp(T.days[d.getUTCDay()], d.getUTCDate(), T.months[d.getUTCMonth()], pad(d.getUTCHours())); };
   const parseStamp = (s) => {
     const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d)/.exec(s || '');
     return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4]) - TZ : null;
@@ -270,22 +372,16 @@
 
       const byHour = Array.from({ length: 24 }, () => []);
       for (const [t, v] of series) byHour[hourOf(t)].push(v);
-      const typical = byHour.map(mean);
-
-      const windowMean = (hours, day) => {
-        const vals = [];
-        for (const [t, v] of series) if (dayKey(t) === day && hours.includes(hourOf(t))) vals.push(v);
-        return vals.length >= 2 ? mean(vals) : null;
-      };
       const weekMean = (hours) => mean(hours.flatMap((h) => byHour[h]));
 
-      return { ...spot, series, last, now: last ? series.get(last) : null, typical, windowMean, am: weekMean(MORNING), pm: weekMean(EVENING) };
+      return { ...spot, series, last, now: last ? series.get(last) : null, typical: byHour.map(mean), am: weekMean(MORNING), pm: weekMean(EVENING) };
     });
     return { spots, latest };
   }
 
   // ---- rendering
-  let model = null, view = 'recent';
+  let model = null, failed = false, view = 'recent';
+  let checkedAt = null, btnState = 'idle', btnTimer = 0;   // refresh feedback
 
   function sparkline(spot, end) {
     const W = 96, H = 26, P = 3, pts = [];
@@ -298,85 +394,57 @@
     pts.forEach((v, i) => { if (v === undefined) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; });
     const lastV = pts[23];
     const dot = lastV !== undefined ? `<circle cx="${x(23).toFixed(1)}" cy="${y(lastV).toFixed(1)}" r="3" fill="${colorOf(lastV)}" stroke="var(--surface)" stroke-width="1.5"/>` : '';
-    return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Last 24 hours, AQI from ${aqiOf(lo)} to ${aqiOf(hi)}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>${dot}</svg>`;
+    return `<span>${T.day}</span><svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T.sparkAria(aqiOf(lo), aqiOf(hi)))}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>${dot}</svg>`;
   }
 
   function trendText(spot) {
     const prev = spot.series.get(spot.last - 3 * HOUR);
     if (prev === undefined) return '';
     const d = aqiOf(spot.now) - aqiOf(prev);
-    if (Math.abs(d) < 5) return 'Steady over 3 h';
-    return d > 0 ? `▲ Up ${r0(d)} in 3 h` : `▼ Down ${r0(-d)} in 3 h`;
-  }
-
-  function renderHeadline(m) {
-    const live = m.spots.filter((s) => s.now !== null && m.latest - s.last <= 3 * HOUR).sort((a, b) => a.now - b.now);
-    const withBoth = m.spots.filter((s) => s.am !== null && s.pm !== null);
-    let lines = '';
-    if (live.length) {
-      const best = live[0], b = bandOf(best.now);
-      lines += `<div class="line"><span class="k">Cleanest now</span><span class="v">${esc(best.name)} <span>· AQI ${aqiOf(best.now)}, ${esc(b.label.toLowerCase())}</span></span></div>`;
-    }
-    if (withBoth.length) {
-      const am = aqiOf(mean(withBoth.map((s) => s.am))), pm = aqiOf(mean(withBoth.map((s) => s.pm)));
-      const pmWins = withBoth.filter((s) => s.pm < s.am).length, n = withBoth.length;
-      const verdict = Math.abs(am - pm) < 5 ? 'Mornings and evenings about level'
-        : pm < am ? `Evenings cleaner at ${pmWins} of ${n} spots` : `Mornings cleaner at ${n - pmWins} of ${n} spots`;
-      lines += `<div class="line"><span class="k">Past week</span><span class="v">${verdict} <span>· average AQI ${am} mornings, ${pm} evenings</span></span></div>`;
-    }
-    return lines ? `<div class="card headline">${lines}</div>` : '';
+    if (Math.abs(d) < 5) return T.steady;
+    return d > 0 ? T.up(r0(d)) : T.down(r0(-d));
   }
 
   function renderNow(m) {
     const ranked = [...m.spots].sort((a, b) => (a.now === null) - (b.now === null) || a.now - b.now);
     const rows = ranked.map((s, i) => {
+      const title = nameOf(s) + (s.sub ? ` <small>${esc(s.sub[lang])}</small>` : '');
       if (s.now === null) {
-        return `<div class="card spot"><div class="name">${esc(s.name)}${s.sub ? ` <small>${esc(s.sub)}</small>` : ''}</div><div class="small" style="grid-column:1/-1">No readings from this monitor in the past week.</div></div>`;
+        return `<div class="card spot"><div class="name">${title}</div><div class="small" style="grid-column:1/-1">${T.noReadings}</div></div>`;
       }
       const b = bandOf(s.now), stale = m.latest - s.last > 3 * HOUR || Date.now() - s.last > 4 * HOUR;
-      const tag = i === 0 && !stale && ranked.length > 1 ? '<span class="tag">Cleanest now</span>' : '';
+      const tag = i === 0 && !stale && ranked.length > 1 ? `<span class="tag">${T.cleanest}</span>` : '';
       return `<div class="card spot tinted" style="--band:${rgb(b)};--band-ink:${b.ink}">
-        <div class="name">${esc(s.name)}${s.sub ? ` <small>${esc(s.sub)}</small>` : ''}${tag}</div>
+        <div class="name">${title}${tag}</div>
         <div class="figure" aria-label="US AQI ${aqiOf(s.now)}"><div class="num">${aqiOf(s.now)}</div><div class="unit">US AQI</div></div>
-        <div>
-          <div class="band">${esc(b.label)} <span>· PM2.5 ${r0(s.now)} µg/m³</span></div>
-          <div class="small">${esc(b.advice)}</div>
-        </div>
-        <div class="meta small">${sparkline(s, s.last)}<span>${trendText(s)}</span><span class="${stale ? 'stale' : ''}">${stale ? 'Last reading ' : 'Reading '}${fmtStamp(s.last)}</span></div>
+        <div class="band">${esc(b.label[lang])} <span>· PM2.5 ${r0(s.now)} µg/m³</span></div>
+        <div class="meta small">${sparkline(s, s.last)}<span>${trendText(s)}</span>${stale ? `<span class="stale">${T.lastReading(fmtStamp(s.last))}</span>` : ''}</div>
       </div>`;
     }).join('');
-    return `<section aria-labelledby="h-now"><h2 id="h-now">Right now</h2><p class="small">Latest hourly US AQI at each spot, cleanest first. Tile colour is the AQI band; the sparkline shows the last 24 hours.</p><div class="stack">${rows}</div></section>`;
+    return `<section aria-labelledby="h-now"><h2 id="h-now">${T.now}</h2><div class="stack">${rows}</div></section>`;
   }
 
   function renderAmPm(m) {
-    const today = dayKey(Date.now());
-    const max = Math.max(1, ...m.spots.flatMap((s) => [s.am, s.pm]).filter((v) => v !== null).map(aqiOf));
-    const rows = m.spots.map((s) => {
-      if (s.am === null || s.pm === null) return '';
-      const diff = Math.abs(aqiOf(s.am) - aqiOf(s.pm));
-      const verdict = diff < 5 ? 'About the same' : s.pm < s.am ? `Evenings ${diff} AQI lower` : `Mornings ${diff} AQI lower`;
-      const bar = (label, v) => `<span class="lab">${label}</span><span class="track"><span class="bar" style="width:${(aqiOf(v) / max * 82).toFixed(1)}%;background:${colorOf(v)}"></span><span class="val">${aqiOf(v)}</span></span>`;
-      const amToday = s.windowMean(MORNING, today);
-      let pmRecent = s.windowMean(EVENING, today), pmLabel = 'This evening';
-      if (pmRecent === null) { pmRecent = s.windowMean(EVENING, today - 1); pmLabel = 'Yesterday evening'; }
-      const recent = [amToday !== null ? `This morning ${aqiOf(amToday)}` : '', pmRecent !== null ? `${pmLabel} ${aqiOf(pmRecent)}` : ''].filter(Boolean).join(' · ');
-      return `<div class="card ampm">
-        <div class="head"><span class="name">${esc(s.name)}</span><span class="verdict">${verdict}</span></div>
-        <div class="bars">${bar('Morning 5–9am', s.am)}${bar('Evening 5–9pm', s.pm)}</div>
-        ${recent ? `<div class="small">${recent}</div>` : ''}
-      </div>`;
-    }).join('');
-    return `<section aria-labelledby="h-ampm"><h2 id="h-ampm">Morning or evening?</h2><p class="small">Average US AQI during each run window over the past week. Shorter bar = cleaner air.</p><div class="stack">${rows}</div></section>`;
+    const chip = (v) => { const b = bandOf(v); return `<span class="chip" style="background:${rgb(b)};color:${b.ink}">${aqiOf(v)}</span>`; };
+    const rows = m.spots.filter((s) => s.am !== null && s.pm !== null)
+      .map((s) => `<tr><th scope="row">${nameOf(s)}</th><td>${chip(s.am)}</td><td>${chip(s.pm)}</td></tr>`).join('');
+    if (!rows) return '';
+    return `<section aria-labelledby="h-ampm"><h2 id="h-ampm">${T.ampm}</h2><p class="small">${T.ampmNote}</p>
+      <div class="card ampm"><table>
+        <thead><tr><th scope="col"><span class="sr">${T.park}</span></th><th scope="col">${T.morning}<small>${T.morningHrs}</small></th><th scope="col">${T.evening}<small>${T.eveningHrs}</small></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </section>`;
   }
 
   function legend() {
     const segs = BANDS.map((b) => `<div class="seg" style="background:linear-gradient(90deg, ${colorOf(b.lo)}, ${colorOf(b.hi)})"></div>`).join('');
-    const labs = BANDS.map((b) => `<div><b>${b.short}</b>${b.aLo}${b === BANDS[BANDS.length - 1] ? '+' : '–' + b.aHi}</div>`).join('');
-    return `<div class="legend" aria-label="Colour scale, US AQI"><div class="scale">${segs}</div><div class="labs">${labs}</div></div>`;
+    const labs = BANDS.map((b) => `<div><b>${b.short[lang]}</b>${b.aLo}${b === BANDS[BANDS.length - 1] ? '+' : '–' + b.aHi}</div>`).join('');
+    return `<div class="legend" aria-label="${T.scale}"><div class="scale">${segs}</div><div class="labs">${labs}</div></div>`;
   }
 
   function columns(m) {
-    if (view === 'typical') return Array.from({ length: 24 }, (_, h) => ({ h, label: `${pad(h)}:00, past-week average`, get: (s) => s.typical[h] }));
+    if (view === 'typical') return Array.from({ length: 24 }, (_, h) => ({ h, label: T.avgAt(pad(h)), get: (s) => s.typical[h] }));
     const cols = [];
     for (let i = 47; i >= 0; i--) { const t = m.latest - i * HOUR; cols.push({ h: hourOf(t), t, label: fmtStamp(t), get: (s) => { const v = s.series.get(t); return v === undefined ? null : v; } }); }
     return cols;
@@ -391,30 +459,27 @@
       if (!kind) { i++; continue; }
       let j = i; const set = kind === 'am' ? MORNING : EVENING;
       while (j < n && set.includes(cols[j].h)) j++;
-      win += `<div style="grid-column:${i + 1}/${j + 1}">${j - i >= 3 ? kind : ''}</div>`; i = j;
+      win += `<div style="grid-column:${i + 1}/${j + 1}">${j - i >= 3 ? T[kind] : ''}</div>`; i = j;
     }
     const rows = m.spots.map((s, r) => {
       const vals = cols.map((c) => c.get(s)), have = vals.filter((v) => v !== null);
-      let range = have.length ? `AQI ${aqiOf(Math.min(...have))}–${aqiOf(Math.max(...have))}` : 'no data';
-      if (view === 'typical' && have.length) range = `lowest around ${fmtHour(cols[vals.indexOf(Math.min(...have))].h)} · ${range}`;
+      let range = have.length ? `AQI ${aqiOf(Math.min(...have))}–${aqiOf(Math.max(...have))}` : T.none;
+      if (view === 'typical' && have.length) range = `${T.lowest(T.hour(cols[vals.indexOf(Math.min(...have))].h))} · ${range}`;
       const cells = vals.map((v) => v === null ? '<i class="na"></i>' : `<i style="background:${colorOf(v)}"></i>`).join('');
-      return `<div class="rowlab">${esc(s.name)}<span>${range}</span></div><div class="hrow cells" data-row="${r}" style="${tpl}">${cells}</div>`;
+      return `<div class="rowlab">${nameOf(s)}<span>${range}</span></div><div class="hrow cells" data-row="${r}" style="${tpl}">${cells}</div>`;
     }).join('');
     const axis = cols.map((c, k) => {
       if (c.h % 6 !== 0 || k < 2 || k > n - 3) return '';
-      const day = view === 'recent' && c.h === 0 ? `<b>${DAYS[bkk(c.t).getUTCDay()]}</b>` : '';
-      return `<div style="grid-column:${k + 1}"><span>${fmtHour(c.h)}</span>${day}</div>`;
+      const day = view === 'recent' && c.h === 0 ? `<b>${T.days[bkk(c.t).getUTCDay()]}</b>` : '';
+      return `<div style="grid-column:${k + 1}"><span>${T.hour(c.h)}</span>${day}</div>`;
     }).join('');
-    const table = `<table><thead><tr><th>${view === 'typical' ? 'Hour' : 'Reading'}</th>${m.spots.map((s) => `<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>${
+    const table = `<table><thead><tr><th>${view === 'typical' ? T.colHour : T.colTime}</th>${m.spots.map((s) => `<th>${nameOf(s)}</th>`).join('')}</tr></thead><tbody>${
       (view === 'typical' ? cols : [...cols].reverse()).map((c) => `<tr><td>${view === 'typical' ? pad(c.h) + ':00' : esc(c.label)}</td>${m.spots.map((s) => { const v = c.get(s); return `<td>${v === null ? '–' : aqiOf(v)}</td>`; }).join('')}</tr>`).join('')
     }</tbody></table>`;
-    const blurb = view === 'typical'
-      ? 'Average US AQI for each hour of the day over the past week — the usual daily rhythm at each spot.'
-      : 'US AQI for every hourly reading in the last 48 hours, oldest on the left.';
-    return `<section aria-labelledby="h-heat"><h2 id="h-heat">Hour by hour</h2><p class="small">${blurb} Bars marked am and pm are the 5–9 run windows. Hover or drag across a row for values.</p>
-      <div class="controls" role="group" aria-label="Time range">
-        <button type="button" data-view="recent" aria-pressed="${view === 'recent'}">Last 48 hours</button>
-        <button type="button" data-view="typical" aria-pressed="${view === 'typical'}">Typical day</button>
+    return `<section aria-labelledby="h-heat"><h2 id="h-heat">${T.hourly}</h2>
+      <div class="segmented controls" role="group" aria-label="${T.range}">
+        <button type="button" data-view="recent" aria-pressed="${view === 'recent'}">${T.recent}</button>
+        <button type="button" data-view="typical" aria-pressed="${view === 'typical'}">${T.typical}</button>
       </div>
       ${legend()}
       <div class="heat" id="heat">
@@ -423,23 +488,24 @@
         <div class="hrow axis" style="${tpl}" aria-hidden="true">${axis}</div>
         <div class="tip" id="tip"></div>
       </div>
-      <details><summary>Show as table (US AQI)</summary><div class="tablewrap">${table}</div></details>
+      <details><summary>${T.table}</summary><div class="tablewrap">${table}</div></details>
     </section>`;
   }
 
+  let clearTip = () => {};
   function wireHeat(m) {
     const heat = $('#heat'), tip = $('#tip'), cols = columns(m);
     if (!heat) return;
     let lit = null;
-    const clear = () => { if (lit) lit.classList.remove('on'); lit = null; tip.style.display = 'none'; };
+    clearTip = () => { if (lit) lit.classList.remove('on'); lit = null; tip.style.display = 'none'; };
     const show = (ev) => {
       const row = ev.target.closest('.cells');
-      if (!row) return clear();
+      if (!row) return clearTip();
       const rect = row.getBoundingClientRect();
       const k = Math.max(0, Math.min(cols.length - 1, Math.floor((ev.clientX - rect.left) / rect.width * cols.length)));
       const s = m.spots[+row.dataset.row], v = cols[k].get(s), cell = row.children[k];
       if (lit !== cell) { if (lit) lit.classList.remove('on'); lit = cell; cell.classList.add('on'); }
-      tip.innerHTML = `${esc(s.name)}<br>${esc(cols[k].label)}<br>` + (v === null ? 'No reading' : `<b>AQI ${aqiOf(v)}</b> · PM2.5 ${r0(v)} µg/m³<br>${esc(bandOf(v).label)}`);
+      tip.innerHTML = `${nameOf(s)}<br>${esc(cols[k].label)}<br>` + (v === null ? T.noReading : `<b>AQI ${aqiOf(v)}</b> · PM2.5 ${r0(v)} µg/m³<br>${esc(bandOf(v).label[lang])}`);
       tip.style.display = 'block';
       const hr = heat.getBoundingClientRect(), cr = cell.getBoundingClientRect();
       const left = Math.max(0, Math.min(hr.width - tip.offsetWidth, cr.left - hr.left + cr.width / 2 - tip.offsetWidth / 2));
@@ -449,53 +515,80 @@
     };
     heat.addEventListener('pointermove', show);
     heat.addEventListener('pointerdown', show);
-    heat.addEventListener('pointerleave', clear);
-    document.addEventListener('pointerdown', (ev) => { if (!heat.contains(ev.target)) clear(); }, { passive: true });
+    heat.addEventListener('pointerleave', () => clearTip());
   }
+  document.addEventListener('pointerdown', (ev) => { const heat = $('#heat'); if (heat && !heat.contains(ev.target)) clearTip(); }, { passive: true });
+
+  // Re-render in place without the page jumping.
+  const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
 
   function render() {
-    if (!model) return;
-    const m = model;
-    if (!m.latest) {
-      $('#app').innerHTML = '<div class="card">The monitors returned no readings for the past week. Try again in a little while.</div>';
-      return;
-    }
-    $('#app').innerHTML = renderHeadline(m) + renderNow(m) + renderAmPm(m) + renderHeat(m);
+    document.documentElement.lang = lang;
+    document.title = T.title;
+    $('#sub').textContent = T.sub;
+    const btn = $('#refresh');
+    btn.textContent = btnState === 'busy' ? T.refreshing : btnState === 'done' ? T.refreshed : T.refresh;
+    btn.classList.toggle('done', btnState === 'done');
+    $('#foot').innerHTML = T.foot.map((p) => `<p>${p}</p>`).join('');
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    const checked = checkedAt ? ` · ${T.checked(pad(hourOf(checkedAt)) + ':' + pad(bkk(checkedAt).getUTCMinutes()))}` : '';
+    $('#updated').textContent = model && model.latest ? T.updated(fmtStamp(model.latest)) + checked : model || failed ? T.noData : T.loading;
+    $('#notice').innerHTML = failed ? `<div class="card notice" role="status">${model ? T.errStale : T.errNone}</div>` : '';
+
+    const app = $('#app'), m = model;
+    if (!m) { app.innerHTML = failed ? '' : `<p class="skeleton">${T.loading}</p>`; return; }
+    if (!m.latest) { app.innerHTML = `<div class="card">${T.empty}</div>`; return; }
+    app.innerHTML = renderNow(m) + renderAmPm(m) + renderHeat(m);
     document.querySelectorAll('[data-view]').forEach((btn) => btn.addEventListener('click', () => {
       if (view === btn.dataset.view) return;
       view = btn.dataset.view;
-      const y = window.scrollY; render(); window.scrollTo(0, y);
+      rerender();
     }));
     wireHeat(m);
-    $('#updated').textContent = `Latest reading ${fmtStamp(m.latest)} · Bangkok time`;
   }
 
   let busy = false;
-  async function refresh() {
+  // manual = the Refresh button was pressed, so show that something happened
+  async function refresh(manual) {
     if (busy) return;
     busy = true; $('#refresh').disabled = true;
+    clearTimeout(btnTimer);
+    if (manual) { btnState = 'busy'; rerender(); }
+    const started = Date.now();
     try {
       const json = await load();
       model = shape(json);
-      $('#notice').innerHTML = '';
+      failed = false; checkedAt = Date.now();
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), json })); } catch (e) { /* storage unavailable */ }
-      render();
     } catch (err) {
-      const msg = model
-        ? 'Couldn\'t reach Air4Thai just now — showing the last readings that loaded.'
-        : 'Couldn\'t reach Air4Thai, the source of these readings. Check your connection and try Refresh.';
-      $('#notice').innerHTML = `<div class="card notice" role="status">${msg}</div>`;
-      if (!model) { $('#app').innerHTML = ''; $('#updated').textContent = 'No data loaded'; }
-    } finally { busy = false; $('#refresh').disabled = false; }
+      failed = true;
+    }
+    // keep "Refreshing…" up long enough to be seen when the fetch is instant
+    if (manual) await new Promise((done) => setTimeout(done, Math.max(0, 500 - (Date.now() - started))));
+    busy = false; $('#refresh').disabled = false;
+    btnState = manual && !failed ? 'done' : 'idle';
+    if (btnState === 'done') btnTimer = setTimeout(() => { btnState = 'idle'; rerender(); }, 2500);
+    rerender();
   }
+
+  document.querySelectorAll('[data-lang]').forEach((btn) => btn.addEventListener('click', () => {
+    if (lang === btn.dataset.lang) return;
+    lang = btn.dataset.lang; T = STR[lang];
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage unavailable */ }
+    // a ?lang= in the address would override the choice on the next visit, so drop it
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) { url.searchParams.delete('lang'); history.replaceState(null, '', url); }
+    rerender();
+  }));
 
   // show the last saved readings instantly, then fetch fresh ones
   try {
     const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (saved && saved.json && Date.now() - saved.at < 24 * HOUR) { model = shape(saved.json); render(); }
+    if (saved && saved.json && Date.now() - saved.at < 24 * HOUR) model = shape(saved.json);
   } catch (e) { /* ignore */ }
+  render();
 
-  $('#refresh').addEventListener('click', refresh);
+  $('#refresh').addEventListener('click', () => refresh(true));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   setInterval(() => { if (!document.hidden) refresh(); }, 10 * 60e3);
   refresh();
