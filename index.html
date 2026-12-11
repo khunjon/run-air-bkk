@@ -523,8 +523,10 @@
   }
   document.addEventListener('pointerdown', (ev) => { const heat = $('#heat'); if (heat && !heat.contains(ev.target)) clearTip(); }, { passive: true });
 
-  // Re-render in place without the page jumping.
-  const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+  // Re-render in place without the page jumping. Only touch the scroll position if the browser
+  // actually moved it: iOS browsers other than Safari keep the page below their address bar with an
+  // inset, and an unneeded scrollTo(0, 0) slides the top of the page underneath that bar.
+  const rerender = () => { const y = window.scrollY; render(); if (window.scrollY !== y) window.scrollTo(0, y); };
 
   function render() {
     document.documentElement.lang = lang;
