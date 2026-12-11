@@ -187,7 +187,7 @@
     { id: 'benjakitti', station: 'bkp122t', name: { en: 'Benjakitti Park',        th: 'สวนเบญจกิติ' } },
     { id: 'rotfai',     station: 'bkp115t', name: { en: 'Rot Fai Park',           th: 'สวนรถไฟ' },                  sub: { en: 'Wachirabenchathat', th: 'สวนวชิรเบญจทัศ' } },
     { id: 'rama9',      station: 'bkp117t', name: { en: 'Rama 9 Park & Nong Bon', th: 'สวนหลวง ร.9 และบึงหนองบอน' } },
-    { id: 'punnawithi', station: 'bkp57t',  name: { en: 'Punnawithi',             th: 'ปุณณวิถี' },                 sub: { en: 'True Digital Park', th: 'ทรู ดิจิทัล พาร์ค' } },
+    { id: 'punnawithi', station: 'bkp57t',  name: { en: 'True Digital Park',      th: 'ทรู ดิจิทัล พาร์ค' },        sub: { en: 'Punnawithi',        th: 'ปุณณวิถี' } },
   ];
 
   // US EPA PM2.5 breakpoints (2024), µg/m³ -> AQI
@@ -247,7 +247,7 @@
       empty: 'The monitors returned no readings for the past 7 days. Try again in a little while.',
       foot: [
         `<b>Data:</b> hourly PM2.5 from ${SOURCE} (Pollution Control Department). US AQI is calculated from each hourly reading, so it can differ from apps that use 24-hour averages.`,
-        '<b>Monitors:</b> Lumpini, Benjakitti, Rot Fai and Rama 9 have one inside the park. Nong Bon shares the Rama 9 monitor (0.7 km away). Punnawithi uses the Phra Khanong District Office monitor, about 0.8 km from True Digital Park and nearer a road.',
+        '<b>Monitors:</b> Lumpini, Benjakitti, Rot Fai and Rama 9 have one inside the park. Nong Bon shares the Rama 9 monitor (0.7 km away). True Digital Park uses the Phra Khanong District Office monitor, about 0.8 km away and nearer a road.',
       ],
     },
     th: {
@@ -291,7 +291,7 @@
       empty: 'ไม่มีข้อมูลจากสถานีตรวจวัดในช่วง 7 วันที่ผ่านมา กรุณาลองใหม่ภายหลัง',
       foot: [
         `<b>ข้อมูล:</b> ค่า PM2.5 รายชั่วโมงจาก ${SOURCE} (กรมควบคุมมลพิษ) ค่า US AQI คำนวณจากค่ารายชั่วโมงแต่ละค่า จึงอาจต่างจากแอปที่ใช้ค่าเฉลี่ย 24 ชั่วโมง`,
-        '<b>สถานีตรวจวัด:</b> สวนลุมพินี สวนเบญจกิติ สวนรถไฟ และสวนหลวง ร.9 มีสถานีอยู่ในสวน บึงหนองบอนใช้สถานีเดียวกับสวนหลวง ร.9 (ห่าง 0.7 กม.) ส่วนปุณณวิถีใช้สถานีสำนักงานเขตพระโขนง ซึ่งห่างจากทรู ดิจิทัล พาร์ค ประมาณ 0.8 กม. และอยู่ใกล้ถนนมากกว่า',
+        '<b>สถานีตรวจวัด:</b> สวนลุมพินี สวนเบญจกิติ สวนรถไฟ และสวนหลวง ร.9 มีสถานีอยู่ในสวน บึงหนองบอนใช้สถานีเดียวกับสวนหลวง ร.9 (ห่าง 0.7 กม.) ส่วนทรู ดิจิทัล พาร์ค ใช้สถานีสำนักงานเขตพระโขนง ซึ่งอยู่ห่างออกไปประมาณ 0.8 กม. และอยู่ใกล้ถนนมากกว่า',
       ],
     },
   };
