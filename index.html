@@ -182,12 +182,13 @@
   'use strict';
 
   // To add or change a location, edit this list with the Air4Thai station ID.
+  // The first one stays at the top of every list; the rest of "Right now" is sorted cleanest first.
   const SPOTS = [
+    { id: 'punnawithi', station: 'bkp57t',  name: { en: 'True Digital Park',      th: 'ทรู ดิจิทัล พาร์ค' },        sub: { en: 'Punnawithi',        th: 'ปุณณวิถี' } },
     { id: 'lumpini',    station: 'bkp114t', name: { en: 'Lumpini Park',           th: 'สวนลุมพินี' } },
     { id: 'benjakitti', station: 'bkp122t', name: { en: 'Benjakitti Park',        th: 'สวนเบญจกิติ' } },
     { id: 'rotfai',     station: 'bkp115t', name: { en: 'Rot Fai Park',           th: 'สวนรถไฟ' },                  sub: { en: 'Wachirabenchathat', th: 'สวนวชิรเบญจทัศ' } },
     { id: 'rama9',      station: 'bkp117t', name: { en: 'Rama 9 Park & Nong Bon', th: 'สวนหลวง ร.9 และบึงหนองบอน' } },
-    { id: 'punnawithi', station: 'bkp57t',  name: { en: 'True Digital Park',      th: 'ทรู ดิจิทัล พาร์ค' },        sub: { en: 'Punnawithi',        th: 'ปุณณวิถี' } },
   ];
 
   // US EPA PM2.5 breakpoints (2024), µg/m³ -> AQI
@@ -406,14 +407,17 @@
   }
 
   function renderNow(m) {
-    const ranked = [...m.spots].sort((a, b) => (a.now === null) - (b.now === null) || a.now - b.now);
-    const rows = ranked.map((s, i) => {
+    const byAir = (a, b) => (a.now === null) - (b.now === null) || a.now - b.now;
+    const isStale = (s) => m.latest - s.last > 3 * HOUR || Date.now() - s.last > 4 * HOUR;
+    const ranked = [m.spots[0], ...m.spots.slice(1).sort(byAir)];
+    const cleanest = [...m.spots].sort(byAir)[0];
+    const rows = ranked.map((s) => {
       const title = nameOf(s) + (s.sub ? ` <small>${esc(s.sub[lang])}</small>` : '');
       if (s.now === null) {
         return `<div class="card spot"><div class="name">${title}</div><div class="small" style="grid-column:1/-1">${T.noReadings}</div></div>`;
       }
-      const b = bandOf(s.now), stale = m.latest - s.last > 3 * HOUR || Date.now() - s.last > 4 * HOUR;
-      const tag = i === 0 && !stale && ranked.length > 1 ? `<span class="tag">${T.cleanest}</span>` : '';
+      const b = bandOf(s.now), stale = isStale(s);
+      const tag = s === cleanest && !stale && ranked.length > 1 ? `<span class="tag">${T.cleanest}</span>` : '';
       return `<div class="card spot tinted" style="--band:${rgb(b)};--band-ink:${b.ink}">
         <div class="name">${title}${tag}</div>
         <div class="figure" aria-label="US AQI ${aqiOf(s.now)}"><div class="num">${aqiOf(s.now)}</div><div class="unit">US AQI</div></div>
